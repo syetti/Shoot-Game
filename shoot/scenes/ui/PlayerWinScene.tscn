@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://ddyk4hj2v1tiu"]
 
-[ext_resource type="Texture2D" uid="uid://l3nyqtw052io" path="res://icon.svg" id="2_a3w44"]
-[ext_resource type="FontFile" uid="uid://dlynpj5bpe5gb" path="res://resources/BoldPixels.ttf" id="3_v2fs0"]
+[ext_resource type="Texture2D" uid="uid://l3nyqtw052io" path="res://icon.svg" id="1"]
+[ext_resource type="FontFile" uid="uid://dlynpj5bpe5gb" path="res://resources/BoldPixels.ttf" id="2"]
 
 [sub_resource type="Animation" id="Animation_v2fs0"]
 length = 0.001
@@ -186,10 +186,11 @@ _data = {
 }
 
 [sub_resource type="LabelSettings" id="LabelSettings_3c5ox"]
-font = ExtResource("3_v2fs0")
+font = ExtResource("2")
 font_size = 52
-outline_size = 4
 outline_color = Color(0, 0, 0, 1)
+shadow_size = 3
+shadow_color = Color(0, 0, 0, 1)
 
 [node name="control" type="Control" unique_id=1975718328]
 layout_mode = 3
@@ -212,7 +213,7 @@ offset_bottom = 196.61896
 grow_horizontal = 2
 grow_vertical = 2
 scale = Vector2(1, 0.02)
-texture = ExtResource("2_a3w44")
+texture = ExtResource("1")
 stretch_mode = 6
 
 [node name="whitetop" type="TextureRect" parent="." unique_id=2124783725]
@@ -225,7 +226,7 @@ offset_bottom = 9.6189575
 grow_horizontal = 2
 grow_vertical = 2
 scale = Vector2(1, 1e-05)
-texture = ExtResource("2_a3w44")
+texture = ExtResource("1")
 stretch_mode = 6
 
 [node name="slide" type="AnimationPlayer" parent="." unique_id=541137068]

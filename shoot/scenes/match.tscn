@@ -1,13 +1,15 @@
 [gd_scene format=3 uid="uid://41xc5bqrcd11"]
 
-[ext_resource type="Script" uid="uid://bj7qmaax1lmab" path="res://scenes/match_manager.gd" id="1_80q71"]
-[ext_resource type="PackedScene" uid="uid://bfk8vtyd6tucq" path="res://scenes/ui/rounds.tscn" id="2_t0cgm"]
-[ext_resource type="PackedScene" uid="uid://dmptjr1mlrtb4" path="res://scenes/wrestlingMat.tscn" id="3_6sxb0"]
-[ext_resource type="Script" uid="uid://brm80bxg0p2lu" path="res://scenes/camera_2d.gd" id="3_et4mf"]
-[ext_resource type="Script" uid="uid://7pefdhcr1asv" path="res://addons/delta_rollback/NetworkAnimationPlayer.gd" id="5_mv342"]
-[ext_resource type="Texture2D" uid="uid://dsofh008pg360" path="res://Sprites/Stun-Bar/StunBarBG.png" id="6_6dstc"]
-[ext_resource type="FontFile" uid="uid://dlynpj5bpe5gb" path="res://resources/BoldPixels.ttf" id="7_6dstc"]
-[ext_resource type="Texture2D" uid="uid://ccncaobetf5db" path="res://Sprites/Stun-Bar/StunBarBar.png" id="7_et4mf"]
+[ext_resource type="Script" uid="uid://bj7qmaax1lmab" path="res://scenes/match_manager.gd" id="1"]
+[ext_resource type="PackedScene" uid="uid://bfk8vtyd6tucq" path="res://scenes/ui/rounds.tscn" id="2"]
+[ext_resource type="Script" uid="uid://brm80bxg0p2lu" path="res://scenes/camera_2d.gd" id="3"]
+[ext_resource type="PackedScene" uid="uid://dmptjr1mlrtb4" path="res://scenes/wrestlingMat.tscn" id="4"]
+[ext_resource type="Script" uid="uid://7pefdhcr1asv" path="res://addons/delta_rollback/NetworkAnimationPlayer.gd" id="5"]
+[ext_resource type="Texture2D" uid="uid://dsofh008pg360" path="res://Sprites/Stun-Bar/StunBarBG.png" id="6"]
+[ext_resource type="Texture2D" uid="uid://ccncaobetf5db" path="res://Sprites/Stun-Bar/StunBarBar.png" id="7"]
+[ext_resource type="FontFile" uid="uid://dlynpj5bpe5gb" path="res://resources/BoldPixels.ttf" id="8"]
+[ext_resource type="Script" uid="uid://2o6x1qhpgcyr" path="res://scenes/impact_frame.gd" id="9"]
+[ext_resource type="Shader" uid="uid://mu4lgkgbpra2" path="res://scenes/impact.gdshader" id="10"]
 
 [sub_resource type="Animation" id="Animation_6dstc"]
 resource_name = "startup"
@@ -18,24 +20,41 @@ _data = {
 }
 
 [sub_resource type="LabelSettings" id="LabelSettings_8r73w"]
-font = ExtResource("7_6dstc")
+font = ExtResource("8")
 
 [sub_resource type="LabelSettings" id="LabelSettings_ng0o5"]
 
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_32qwl"]
+shader = ExtResource("10")
+shader_parameter/intensity = 1.0
+shader_parameter/invert = true
+shader_parameter/threshold = 0.470000022325
+shader_parameter/softness = 0.0
+shader_parameter/edge_strength = 1.0
+shader_parameter/edge_width = 1.5
+shader_parameter/edge_sensitivity = 10.0
+shader_parameter/light_color = Color(1, 1, 1, 1)
+shader_parameter/dark_color = Color(0, 0, 0, 1)
+shader_parameter/focus_point = Vector2(0.5, 0.5)
+shader_parameter/speed_lines = 0.23600001121
+shader_parameter/line_count = 90.0
+shader_parameter/line_inner_radius = 0.0
+shader_parameter/line_seed = 6.76
+
 [node name="World" type="Node" unique_id=360022064]
-script = ExtResource("1_80q71")
-round_markers_scene = ExtResource("2_t0cgm")
+script = ExtResource("1")
+round_markers_scene = ExtResource("2")
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1141370942]
-script = ExtResource("3_et4mf")
+script = ExtResource("3")
 
 [node name="UI" type="CanvasLayer" parent="." unique_id=1272129574]
 
-[node name="wrestlingMat" parent="." unique_id=1292016925 instance=ExtResource("3_6sxb0")]
+[node name="wrestlingMat" parent="." unique_id=1292016925 instance=ExtResource("4")]
 
 [node name="NetworkAnimationPlayer" type="AnimationPlayer" parent="." unique_id=224045873]
 libraries/ = SubResource("AnimationLibrary_et4mf")
-script = ExtResource("5_mv342")
+script = ExtResource("5")
 metadata/_custom_type_script = "uid://7pefdhcr1asv"
 
 [node name="Node2D" type="Node2D" parent="." unique_id=432346566]
@@ -49,8 +68,8 @@ offset_right = -52.83333
 offset_bottom = -102.0
 max_value = 2.0
 nine_patch_stretch = true
-texture_under = ExtResource("6_6dstc")
-texture_progress = ExtResource("7_et4mf")
+texture_under = ExtResource("6")
+texture_progress = ExtResource("7")
 
 [node name="fbar2" type="TextureProgressBar" parent="." unique_id=1101154934]
 top_level = true
@@ -61,8 +80,8 @@ offset_right = 273.0
 offset_bottom = -102.0
 max_value = 2.0
 nine_patch_stretch = true
-texture_under = ExtResource("6_6dstc")
-texture_progress = ExtResource("7_et4mf")
+texture_under = ExtResource("6")
+texture_progress = ExtResource("7")
 
 [node name="Player2" type="Label" parent="." unique_id=1747287335]
 offset_left = 197.0
@@ -77,6 +96,21 @@ offset_left = -279.0
 offset_top = -151.0
 offset_right = -204.0
 offset_bottom = -122.0
-theme_override_fonts/font = ExtResource("7_6dstc")
+theme_override_fonts/font = ExtResource("8")
 text = "Player 1"
 label_settings = SubResource("LabelSettings_ng0o5")
+
+[node name="impact" type="CanvasLayer" parent="." unique_id=1441980532]
+layer = 0
+scale = Vector2(1.18, 1.18)
+transform = Transform2D(1.18, 0, 0, 1.18, 0, 0)
+script = ExtResource("9")
+
+[node name="ColorRect" type="ColorRect" parent="impact" unique_id=1129734790]
+visible = false
+material = SubResource("ShaderMaterial_32qwl")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2

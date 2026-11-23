@@ -525,7 +525,7 @@ func _handle_shoot_state() -> void:
 				
 
 		MoveState.ACTIVE:
-			player_shot.emit(fixed_facing_dir)
+			player_shot.emit(fixed_facing_dir, tick)
 			shoot_collision.disabled = false
 			anims.play("shoot_anim/shoot_a")
 			s_afterimg.emitting = true

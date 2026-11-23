@@ -4,7 +4,7 @@ extends Camera2D
 var shake_intensity: float = 0.0
 var active_shake_time:float = 0.0
 
-var shake_decay:float = 0.0
+var shake_decay:float = 1.0
 
 var shake_time: float = 0.0
 var shake_time_speed:float = 20.0

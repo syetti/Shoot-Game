@@ -11,6 +11,7 @@ var total_rounds: int =  4
 var round_markers: Node
 var rounds: Array[Node]
 var overtime_rounds = 1
+var impact_frames = 10
 var round_winners: Array[int] = []
 var overtime = false
 var rematch_scene = preload("uid://bvl5kl6h5sxw2")
@@ -29,7 +30,7 @@ var p1: CharacterBody2D
 var p2: CharacterBody2D
 var p1_shot_tick:int = MAX_SHOT_TICKS
 var p2_shot_tick:int = MAX_SHOT_TICKS
-var priority: int = 0
+var priority: int = -2
 enum Pending { NONE, NEXT_ROUND, OVERTIME, MATCH_OVER }
 const FREEZE_TICKS := 120
 const MAX_SHOT_TICKS := 60
@@ -37,8 +38,6 @@ const MAX_SHOT_WINDOW := 1
 var frozen : bool
 var freeze_ticks := 0
 var pending: int = Pending.NONE
-var ticks = 0
-
 var _ready_peers := {}
 var _start_requested := false
 
@@ -52,10 +51,6 @@ func _ready() -> void:
 		add_to_group("network_sync")
 		_setup_network_match()
 
-func _physics_process(_delta: float) -> void:
-	ticks += 1
-	if ticks > MAX_SHOT_TICKS:
-		ticks = 0
 
 func _start_local_match() -> void:
 	_setup_ui()
@@ -185,8 +180,8 @@ func _color_players():
 func _set_signals():
 	p1.feint_update.connect(_on_feint_update)
 	p2.feint_update.connect(_on_feint_update)
-	p1.player_hit.connect(_on_player_hit)
-	p2.player_hit.connect(_on_player_hit)
+	p1.player_hit.connect(_on_player_hit.bind(1))
+	p2.player_hit.connect(_on_player_hit.bind(-1))
 	p1.hit_blocked.connect(_on_hit_blocked)
 	p2.hit_blocked.connect(_on_hit_blocked)
 	p1.player_shot.connect(_on_player_shot)
@@ -236,6 +231,7 @@ func start_round() -> void:
 	_hide_match_ui(false)
 	_reset_player_pos()
 	frozen = false
+	priority = -2
 	win_screen.hide()
 	p1.reset_player()
 	p2.reset_player()
@@ -255,6 +251,7 @@ func _update_round(winner: int) -> void:
 		_end_match()
 		return
 	_hide_match_ui(true)
+	win_screen.get_node("Label").label_settings.font_color = get_node("1/Sprite" if winner == 1 else "-1/Sprite").modulate
 	win_screen.get_node("Label").text = "PLAYER %s \nWINS ROUND!" % ("1" if winner == 1 else "2")
 	win_screen.get_node("slide").play("fly in")
 	win_screen.show()
@@ -279,7 +276,8 @@ func _overtime():
 
 func _end_match() -> void:
 	if p1_score == p2_score:
-		_hide_match_ui(true)
+		_hide_match_ui(true)			
+		win_screen.get_node("Label").label_settings.font_color = Color(0, 0, 0, 1)
 		win_screen.get_node("Label").text = "DRAW!\nONE MORE!"
 		win_screen.get_node("slide").play("fly in")
 		win_screen.show()
@@ -287,6 +285,7 @@ func _end_match() -> void:
 		_overtime()
 	else:
 		_hide_match_ui(true)
+		win_screen.get_node("Label").label_settings.font_color = get_node("1/Sprite" if p1_score > p2_score else "-1/Sprite").modulate
 		win_screen.get_node("Label").text = "PLAYER %s\nWINS MATCH" % ("1" if p1_score > p2_score else "2")
 		win_screen.get_node("slide").play("fly in")
 		win_screen.show()
@@ -337,32 +336,33 @@ func _rebind_round_markers(visible_count: int) -> void:
 		rounds[i].visible = i < visible_count
 	_refresh_round_markers()
 
-func _on_player_hit():
+func _on_player_hit(emitter: int):
 	if frozen: 
 		return
 	frozen = true
 	if priority != 0:
-		print(priority)
-		_record_round_result(priority)
-		_update_round(priority)
+		_record_round_result(emitter)
+		_update_round(emitter)
 	else:
 		p1.shoot_state = 5
 		p2.shoot_state = 5
 	reset_shot_ticks()
-	camera.screen_shake(7,0.1)
+	$impact.impact_frame(Vector2(0.5, 0.5), impact_frames, get_node("1/Sprite" if emitter == 1 else "-1/Sprite").modulate)
+	camera.screen_shake(30, 0.1)
 	pass
 
 func _on_hit_blocked():
 	camera.screen_shake(5,0.05)
+	priority = -2
 
-func _on_player_shot(player:int):
+func _on_player_shot(player: int, tick: int):
 
 	match player:
 		1: 
-			p1_shot_tick = ticks
+			p1_shot_tick = tick
 			
 		-1: 
-			p2_shot_tick = ticks
+			p2_shot_tick = tick
 		
 			
 	if p1_shot_tick != MAX_SHOT_TICKS and p2_shot_tick != MAX_SHOT_TICKS:
