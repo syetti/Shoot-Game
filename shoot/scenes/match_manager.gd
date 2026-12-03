@@ -264,6 +264,7 @@ func _update_round(winner: int) -> void:
 	
 
 func _overtime():
+	match_timer.overtime = true
 	overtime = true
 	current_round = 1
 	p1_score = 0
@@ -297,10 +298,10 @@ func _end_match() -> void:
 		print("game over")
 		
 func _match_timeout():
-	_overtime()
+	_end_match()
 	if overtime:
 		_end_match()
-	pass
+	
 
 func _record_round_result(winner: int) -> void:
 	var idx :int = current_round - 1

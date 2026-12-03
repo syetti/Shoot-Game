@@ -6,9 +6,13 @@
 
 [sub_resource type="LabelSettings" id="LabelSettings_3c5ox"]
 font = ExtResource("2")
+shadow_size = 0
+shadow_color = Color(0, 0, 0, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_3c5ox"]
 bg_color = Color(0, 0, 0, 1)
+corner_radius_top_left = 5
+corner_radius_bottom_right = 5
 
 [sub_resource type="LabelSettings" id="LabelSettings_34555"]
 font = ExtResource("2")
@@ -34,9 +38,12 @@ modulate_color = Color(2.7349215, 4.5099597, 6.1466823, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_32qwl"]
 bg_color = Color(0, 0, 0, 1)
+corner_radius_top_left = 3
+corner_radius_bottom_right = 3
 
 [sub_resource type="LabelSettings" id="LabelSettings_feebd"]
 font = ExtResource("2")
+font_color = Color(0.09803922, 1, 0.44705883, 1)
 
 [node name="RematchScene" type="Control" unique_id=590398204]
 layout_mode = 3
