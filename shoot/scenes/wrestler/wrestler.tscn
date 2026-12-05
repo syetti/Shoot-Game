@@ -448,8 +448,8 @@ shader_parameter/flip_h = false
 shader_parameter/flip_v = false
 
 [sub_resource type="Curve" id="Curve_qjojg"]
-_data = [Vector2(0.0027700886, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.48591554), 0.0, 0.0, 0, 0]
-point_count = 2
+_data = [Vector2(0.0027700886, 1), 0.0, 0.0, 0, 0, Vector2(0.7590028, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 3
 
 [sub_resource type="CurveTexture" id="CurveTexture_uim55"]
 curve = SubResource("Curve_qjojg")
@@ -506,9 +506,9 @@ show_behind_parent = true
 material = ExtResource("5_ftgj6")
 position = Vector2(2.842171e-14, 0)
 emitting = false
-amount = 25
+amount = 60
 texture = ExtResource("6_1htxc")
-lifetime = 0.12
+lifetime = 0.08
 process_material = SubResource("ParticleProcessMaterial_3c5ox")
 
 [node name="b_afterimg" type="GPUParticles2D" parent="Sprite" unique_id=1640740907]
@@ -528,7 +528,8 @@ position = Vector2(2.842171e-14, 0)
 emitting = false
 amount = 25
 texture = ExtResource("9_uim55")
-lifetime = 0.12
+lifetime = 0.15000000000000002
+explosiveness = 0.33
 process_material = SubResource("ParticleProcessMaterial_3c5ox")
 
 [node name="HitBox" type="CollisionShape2D" parent="." unique_id=20392300]

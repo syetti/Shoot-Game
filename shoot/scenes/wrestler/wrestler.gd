@@ -20,7 +20,9 @@ signal hit_blocked
 # ════════════════════════════════════════════════════════════════════════════════
 # ENUMS
 # ════════════════════════════════════════════════════════════════════════════════
-
+func check_this_func():
+	####TURN BLOCKED INTO DASH BACK FOR MORE NEAR MISSES ITS MORE FUN
+	pass
 enum State {
 	IDLE     = 0,
 	SHOOT    = 2,
@@ -30,6 +32,7 @@ enum State {
 	FEINT    = 6,
 	HIT      = 7,
 	BEEN_HIT = 8,
+	BACK_DASH = 9
 }
 
 enum MoveState {
@@ -58,6 +61,7 @@ const VALID_TRANSITIONS: Dictionary = {
 	State.STUN:     [State.IDLE],
 	State.HIT:      [State.IDLE],
 	State.BEEN_HIT: [State.IDLE, State.BLOCK],
+	State.BACK_DASH: [State.IDLE, State.WALK],
 }
 
 const FATIGUE_BAR_MAX: int = 3
@@ -94,7 +98,9 @@ var fixed_facing_dir: int = 1
 var input_prefix: String  = ""
 var is_local_mode: bool   = true
 var frozen: bool = false
-var priority = -2
+
+var priority : int = 0
+
 
 # ════════════════════════════════════════════════════════════════════════════════
 # STATE MACHINE
@@ -108,6 +114,7 @@ var block_state:    int = MoveState.PREP
 var feint_state:    int = MoveState.PREP
 var been_hit_state: int = MoveState.PREP
 var hit_state:      int = MoveState.PREP
+var b_dash_state:   int = MoveState.PREP
 
 var state_timer: int = 0
 var tick = 0
@@ -134,8 +141,6 @@ var reaction_window: int = 0
 var player_feint_reacted: bool = false
 ##opp has been faked out by a feint
 var opp_feint_reacted: bool = false
-## Guard flag: ensures try_feint() is forwarded to the opponent only once
-## per feint ACTIVE phase, not every frame.
 var feint_check: bool = false
 
 var has_connected: bool = false
@@ -202,7 +207,6 @@ func _network_spawn(data: Dictionary) -> void:
 	fixed_facing_dir = data.get("fixed_facing_dir", 1)
 	dummy = data.get("dummy_state", false)
 	initial_pos = data.get("position")
-	print(initial_pos)
 	shoot_collision.disabled = true
 	_apply_facing()
 	
@@ -237,6 +241,7 @@ func _network_process(input: Dictionary) -> void:
 		State.FEINT:    _handle_feint_state()
 		State.HIT:      _handle_hit_state()
 		State.BEEN_HIT: _handle_been_hit_state()
+		State.BACK_DASH: _handle_b_dash_state()
 
 	# ── Feint reaction window tick ────────────────────────────────────────────
 	_tick_reaction_window()
@@ -306,14 +311,21 @@ func _load_state(state: Dictionary) -> void:
 func _get_local_input() -> Dictionary:
 	if not is_local_mode and not is_multiplayer_authority():
 		return {}
+	
+	var back_action := input_prefix + ("left" if fixed_facing_dir == 1 else "right")
+	var down_action := input_prefix + "down"
+	
+	var b_dash := (
+		(Input.is_action_just_pressed(down_action) and Input.is_action_pressed(back_action))
+		or (Input.is_action_just_pressed(back_action) and Input.is_action_pressed(down_action))
+	)
 
 	return {
 		"block":  Input.is_action_pressed(input_prefix + "block"),
 		"shoot":  Input.is_action_just_pressed(input_prefix + "shoot"),
 		"feint":  Input.is_action_just_pressed(input_prefix + "feint"),
-		# int, not float: must survive the network round trip bit-for-bit or
-		# the input-hash comparison forces a rollback every tick
 		"move_x": int(signf(Input.get_axis(input_prefix + "left", input_prefix + "right"))),
+		"b_dash": b_dash,
 	}
 
 
@@ -381,15 +393,11 @@ func _on_state_enter(state: State) -> void:
 			state_timer   = Data.moves_shoot_prep_time
 			has_connected = false
 			velocity.x    = 0
-			
-
 		State.BLOCK:
 			block_state = MoveState.PREP
 			state_timer = Data.moves_block_prep_time
-
 		State.STUN:
 			state_timer = Data.combat_stunned_time
-
 		State.FEINT:
 			feint_state = MoveState.PREP
 			state_timer = Data.moves_feint_prep_frames
@@ -397,12 +405,12 @@ func _on_state_enter(state: State) -> void:
 		State.BEEN_HIT:
 			been_hit_state = MoveState.PREP
 			state_timer    = Data.combat_hitstop_frames
-
 		State.HIT:
 			hit_state   = MoveState.PREP
 			state_timer = Data.combat_hitstop_frames
 			player_hit.emit()
-
+		State.BACK_DASH:
+			b_dash_state = MoveState.PREP
 
 func _on_state_exit(state: State) -> void:
 	match state:
@@ -498,7 +506,7 @@ func _handle_block_state(input: Dictionary) -> void:
 				_try_state_transition(State.IDLE)
 		
 		MoveState.KNOCKBACK:
-			anims.play("block_anim/block_a") 
+			anims.play("block_anim/block_a")
 			var pushback_speed: int = Data.combat_knockback_block_distance / Data.combat_knockback_time
 			velocity.x = -fixed_facing_dir * pushback_speed
 			b_afterimg.emitting = true
@@ -519,13 +527,13 @@ func _handle_shoot_state() -> void:
 		MoveState.PREP:
 			anims.play("shoot_anim/shoot_p")
 			if state_timer <= 0:
+				player_shot.emit(fixed_facing_dir, tick)
 				sprite.position = Vector2.ZERO
 				state_timer = Data.moves_shoot_active_time
 				shoot_state = MoveState.ACTIVE
 				
 
 		MoveState.ACTIVE:
-			player_shot.emit(fixed_facing_dir, tick)
 			shoot_collision.disabled = false
 			anims.play("shoot_anim/shoot_a")
 			s_afterimg.emitting = true
@@ -545,8 +553,8 @@ func _handle_shoot_state() -> void:
 				HitResult.BLOCKED:
 					shoot_collision.disabled = true
 					velocity = Vector2.ZERO
-					shoot_state = MoveState.BLOCKED
 					hit_blocked.emit()
+					shoot_state = MoveState.BLOCKED
 					return
 				HitResult.MISS:
 					pass
@@ -641,28 +649,41 @@ func _handle_hit_state() -> void:
 			show()
 			_try_state_transition(State.IDLE)
 
+func _handle_b_dash_state() -> void:
+	var knockback_speed: int = Data.combat_knockback_distance / Data.combat_knockback_time
+	match b_dash_state:
+		MoveState.PREP:
+			if state_timer <= 0:
+				state_timer = Data.combat_knockback_time
+				b_dash_state = MoveState.ACTIVE
+		MoveState.ACTIVE:
+			anims.play("walk_b")   # swap for a dedicated anim later
+			velocity.x = -fixed_facing_dir * knockback_speed
+			b_afterimg.emitting = true
+			if state_timer <= 0:
+				velocity.x = 0
+				b_afterimg.emitting = false
+				b_dash_state = MoveState.RECOVERY
+		MoveState.RECOVERY:
+			if state_timer <= 0:
+				_try_state_transition(State.IDLE)
 
 # ════════════════════════════════════════════════════════════════════════════════
 # COMBAT INTERFACE  (called by opponent)
 # ════════════════════════════════════════════════════════════════════════════════
 
 ## Called by the opponent's attack. Returns true if the hit lands (not blocked).
-func try_hit() -> bool:
-	if priority == 0:
-		return false
-		
+func try_hit() -> HitResult:
+	if opp == null or opp.priority == 0:
+		return HitResult.MISS
+	
 	if current_state == State.BLOCK:
 		block_state = MoveState.KNOCKBACK
 		state_timer = Data.combat_knockback_time
-		var pushback_speed: int = (Data.combat_knockback_distance/2) / Data.combat_knockback_time
-		velocity.x = -fixed_facing_dir * pushback_speed
-		return false
+		return HitResult.BLOCKED
 		
 	_try_state_transition(State.BEEN_HIT)
-	return true
-	
-	
-
+	return HitResult.LANDED
 
 ## Called by the opponent when entering feint ACTIVE phase.
 ## Opens a reaction window: the system will watch whether this player blocks or not.
@@ -720,22 +741,15 @@ func _move(move_dir: float) -> void:
 
 
 func _resolve_shoot_collision() -> HitResult:
-	
 	if not collider:
 		return HitResult.MISS
-	
-		
 	var object = collider.get_collider()
 	if not object or not object.has_method("try_hit"):
 		return HitResult.MISS
-	
-
 	object.velocity = Vector2.ZERO
 	
-	if object.try_hit():      
-		return HitResult.LANDED
-		
-	return HitResult.BLOCKED
+	return object.try_hit()
+
 
 
 

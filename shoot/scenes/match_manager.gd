@@ -23,18 +23,19 @@ var win_screen_scene = preload("uid://ddyk4hj2v1tiu")
 var rematch: Control
 var win_screen : Control
 var current_round = 1
+const NO_SHOT := -1000000000
+const MAX_SHOT_WINDOW := 1
 var p1_score = 0
 var p2_score = 0
 var is_local_mode = true
 var p1: CharacterBody2D
 var p2: CharacterBody2D
-var p1_shot_tick:int = MAX_SHOT_TICKS
-var p2_shot_tick:int = MAX_SHOT_TICKS
-var priority: int = -2
+var p1_shot_tick:int = -NO_SHOT
+var p2_shot_tick:int = -NO_SHOT
+var priority: int = 0
 enum Pending { NONE, NEXT_ROUND, OVERTIME, MATCH_OVER }
 const FREEZE_TICKS := 120
-const MAX_SHOT_TICKS := 60
-const MAX_SHOT_WINDOW := 1
+
 var frozen : bool
 var freeze_ticks := 0
 var pending: int = Pending.NONE
@@ -231,7 +232,8 @@ func start_round() -> void:
 	_hide_match_ui(false)
 	_reset_player_pos()
 	frozen = false
-	priority = -2
+	priority = 0
+	_sync_priority()
 	win_screen.hide()
 	p1.reset_player()
 	p2.reset_player()
@@ -239,6 +241,7 @@ func start_round() -> void:
 	$fbar1.value = 0
 	$fbar2.value = 0
 	reset_shot_ticks()
+	print("RESET by start_round")
 
 func _update_round(winner: int) -> void: 
 
@@ -340,11 +343,14 @@ func _rebind_round_markers(visible_count: int) -> void:
 func _on_player_hit(emitter: int):
 	if frozen: 
 		return
-	frozen = true
-	if priority != 0:
+	else:
+		frozen = true
+	
+	_sync_priority()
+	if priority == emitter:
 		_record_round_result(emitter)
 		_update_round(emitter)
-	else:
+	elif priority == 0:
 		p1.shoot_state = 5
 		p2.shoot_state = 5
 	reset_shot_ticks()
@@ -353,37 +359,52 @@ func _on_player_hit(emitter: int):
 	pass
 
 func _on_hit_blocked():
+	print("RESET by block")
 	camera.screen_shake(5,0.05)
-	priority = -2
+	priority = 0
+	_sync_priority()
+	
+func _get_tick() -> int:
+	if is_local_mode:
+		return Engine.get_physics_frames()
+	return SyncManager.current_tick
+	
+func _holder_attack_live() -> bool:
+	if priority == 0:
+		return false
+	var holder := p1 if priority == 1 else p2
+	return holder.current_state == holder.State.SHOOT and holder.shoot_state == holder.MoveState.ACTIVE
 
 func _on_player_shot(player: int, tick: int):
-
+	if priority != 0 and not _holder_attack_live():
+		priority = 0
+	var true_tick = _get_tick()
+	var opp_tick = p2_shot_tick if player == 1 else p1_shot_tick
 	match player:
 		1: 
-			p1_shot_tick = tick
-			
+			p1_shot_tick = true_tick
 		-1: 
-			p2_shot_tick = tick
-		
+			p2_shot_tick = true_tick
 			
-	if p1_shot_tick != MAX_SHOT_TICKS and p2_shot_tick != MAX_SHOT_TICKS:
-		if abs(p1_shot_tick-p2_shot_tick) <= MAX_SHOT_WINDOW:
+	var in_window = abs(true_tick - opp_tick) <= MAX_SHOT_WINDOW
+	if priority == -player:
+		if in_window:
 			priority = 0
-		else:
-			priority = 1 if p1_shot_tick < p2_shot_tick else -1
+	elif priority == 0:
+		if not in_window:
+			priority = player
+	_sync_priority()
+	print("player:", player,"|", priority)
 	
-	elif p1_shot_tick < MAX_SHOT_TICKS:
-		priority = 1
-	else:
-		priority = -1
-	
+func _sync_priority() -> void:
+	p1.priority = max(priority, 0)
+	p2.priority = max(-priority, 0)
 
-	p1.priority = priority
-	p2.priority = priority
+
+
 func reset_shot_ticks():
-	p1_shot_tick = MAX_SHOT_TICKS
-	p2_shot_tick = MAX_SHOT_TICKS
-	
+	p1_shot_tick = -NO_SHOT
+	p2_shot_tick = -NO_SHOT
 func _execute_rematch():
 	start_match()
 	return
