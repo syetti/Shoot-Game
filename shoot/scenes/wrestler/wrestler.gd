@@ -313,7 +313,7 @@ func _get_local_input() -> Dictionary:
 		return {}
 	
 	var back_action := input_prefix + ("left" if fixed_facing_dir == 1 else "right")
-	var down_action := input_prefix + "down"
+	var down_action := input_prefix + "block"
 	
 	var b_dash := (
 		(Input.is_action_just_pressed(down_action) and Input.is_action_pressed(back_action))
@@ -674,9 +674,16 @@ func _handle_b_dash_state() -> void:
 
 ## Called by the opponent's attack. Returns true if the hit lands (not blocked).
 func try_hit() -> HitResult:
-	if opp == null or opp.priority == 0:
+	if opp == null: 
 		return HitResult.MISS
-	
+	if opp.priority == 0:
+		if priority == 0 and current_state == State.SHOOT:
+			shoot_collision.disabled = true
+			velocity = Vector2.ZERO
+			shoot_state = MoveState.BLOCKED
+			return HitResult.BLOCKED
+		return HitResult.MISS
+		
 	if current_state == State.BLOCK:
 		block_state = MoveState.KNOCKBACK
 		state_timer = Data.combat_knockback_time

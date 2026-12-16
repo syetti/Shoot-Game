@@ -57,8 +57,6 @@ libraries/ = SubResource("AnimationLibrary_et4mf")
 script = ExtResource("5")
 metadata/_custom_type_script = "uid://7pefdhcr1asv"
 
-[node name="Node2D" type="Node2D" parent="." unique_id=432346566]
-
 [node name="fbar1" type="TextureProgressBar" parent="." unique_id=1784374009]
 top_level = true
 custom_minimum_size = Vector2(118, 12)

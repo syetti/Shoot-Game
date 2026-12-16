@@ -4,7 +4,8 @@ const P1_NAME := "1"
 const P2_NAME := "-1"
 const COLOR_P1 : Color = Color("#FFFFFF")
 const COLOR_P2 : Color = Color("#5696D1") 
-var match_timer : Node
+var match_timer : Timer
+var countdown_timer: Timer
 @export var round_markers_scene: PackedScene
 var match_time_secs: int
 var total_rounds: int =  4
@@ -17,6 +18,7 @@ var overtime = false
 var rematch_scene = preload("uid://bvl5kl6h5sxw2")
 var live_match_timer_scene = preload("uid://ennqbad38ife")
 var local_match_timer_scene = preload("uid://dwp0eijdrxbq4")
+var countdown_timer_scene = preload("uid://chuckfn6bqx1d")
 var wrestler = preload("uid://c00otajcfr0y7")
 var win_screen_scene = preload("uid://ddyk4hj2v1tiu")
 @onready var camera = $Camera2D
@@ -57,6 +59,8 @@ func _start_local_match() -> void:
 	_setup_ui()
 	match_timer = local_match_timer_scene.instantiate()
 	$UI.add_child(match_timer)
+	countdown_timer = countdown_timer_scene.instantiate()
+	$UI.add_child(countdown_timer)
 	_spawn_players()
 	start_match()
 	print("Local session started — match is live")
@@ -81,12 +85,14 @@ func _setup_ui():
 	rematch = rematch_scene.instantiate()
 	$UI.add_child(rematch)
 	
+	
 	_hide_menu_ui()
 	
 func _hide_match_ui(val: bool):
 	
 	if val:
 		get_node("UI/match_timer/Control2").hide()
+		
 		return
 		
 	get_node("UI/match_timer/Control2").show()
@@ -190,6 +196,7 @@ func _set_signals():
 	rematch.rematch_requested.connect(_execute_rematch) 
 	rematch.exit_requested.connect(_execute_exit) 
 	match_timer.match_timeout.connect(_match_timeout)
+	countdown_timer.countdown_timeout.connect(_countdown_timeout)
 func _freeze(next: int, ticks: int = FREEZE_TICKS) -> void:
 	pending = next
 	freeze_ticks = ticks
@@ -224,14 +231,17 @@ func start_match() -> void:
 	round_winners.resize(total_rounds)
 	round_winners.fill(0)
 	_rebind_round_markers(total_rounds)
+	countdown_timer.reset()
+	get_node("UI/countdown_timer/Control2").show()
+	countdown_timer.start()
 	start_round()
+	
 	
 	pass
 
 func start_round() -> void:
 	_hide_match_ui(false)
 	_reset_player_pos()
-	frozen = false
 	priority = 0
 	_sync_priority()
 	win_screen.hide()
@@ -241,10 +251,17 @@ func start_round() -> void:
 	$fbar1.value = 0
 	$fbar2.value = 0
 	reset_shot_ticks()
-	print("RESET by start_round")
+	if countdown_timer.time_left > 0:
+		frozen = true
+		await countdown_timer.timeout
+	frozen = false
+	
 
+func _countdown_timeout():
+	frozen = false
+	await get_tree().create_timer(0.5).timeout
+	get_node("UI/countdown_timer/Control2").hide()
 func _update_round(winner: int) -> void: 
-
 	var active_total : int = overtime_rounds if overtime else total_rounds
 	var best_of_rounds = round(total_rounds/2)+1 
 	if p1_score >= best_of_rounds or p2_score >= best_of_rounds:
@@ -300,6 +317,7 @@ func _end_match() -> void:
 		match_timer.stop()
 		print("game over")
 		
+		
 func _match_timeout():
 	_end_match()
 	if overtime:
@@ -341,25 +359,17 @@ func _rebind_round_markers(visible_count: int) -> void:
 	_refresh_round_markers()
 
 func _on_player_hit(emitter: int):
-	if frozen: 
-		return
-	else:
-		frozen = true
-	
 	_sync_priority()
 	if priority == emitter:
 		_record_round_result(emitter)
 		_update_round(emitter)
-	elif priority == 0:
-		p1.shoot_state = 5
-		p2.shoot_state = 5
+		frozen = true
 	reset_shot_ticks()
 	$impact.impact_frame(Vector2(0.5, 0.5), impact_frames, get_node("1/Sprite" if emitter == 1 else "-1/Sprite").modulate)
 	camera.screen_shake(30, 0.1)
 	pass
 
 func _on_hit_blocked():
-	print("RESET by block")
 	camera.screen_shake(5,0.05)
 	priority = 0
 	_sync_priority()
