@@ -17,4 +17,4 @@ mono_crash.*.json
 /shoot-(4.6)
 /shoot-(4.5)
 /playtest_builds
-/addons
+shoot/addons
