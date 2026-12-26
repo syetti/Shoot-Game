@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://cuuug2wtya4xe"
+path="res://.godot/imported/Stun Bar-Outline.aseprite-ce2d8d194940d6bb301e7ef188c58725.res"
+
+[deps]
+
+source_file="res://Sprites/Stun-Bar/Stun Bar-Outline.aseprite"
+dest_files=["res://.godot/imported/Stun Bar-Outline.aseprite-ce2d8d194940d6bb301e7ef188c58725.res"]
+
+[params]
+

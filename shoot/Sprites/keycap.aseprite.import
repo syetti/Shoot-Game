@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://blujb82icwljy"
+path="res://.godot/imported/keycap.aseprite-2435c4663b326e2c79ddd9061e156e5a.res"
+
+[deps]
+
+source_file="res://Sprites/keycap.aseprite"
+dest_files=["res://.godot/imported/keycap.aseprite-2435c4663b326e2c79ddd9061e156e5a.res"]
+
+[params]
+

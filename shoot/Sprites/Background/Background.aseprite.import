@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://pt5mtd0cnqbh"
+path="res://.godot/imported/Background.aseprite-63a147ec494d6df667a75b0a22576e8a.res"
+
+[deps]
+
+source_file="res://Sprites/Background/Background.aseprite"
+dest_files=["res://.godot/imported/Background.aseprite-63a147ec494d6df667a75b0a22576e8a.res"]
+
+[params]
+

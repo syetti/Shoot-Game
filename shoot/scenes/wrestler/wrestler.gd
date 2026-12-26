@@ -56,7 +56,7 @@ const VALID_TRANSITIONS: Dictionary = {
 	State.IDLE:     [State.SHOOT, State.BLOCK, State.FEINT, State.STUN, State.WALK, State.HIT, State.BEEN_HIT],
 	State.WALK:     [State.SHOOT, State.BLOCK, State.FEINT, State.STUN, State.IDLE, State.BEEN_HIT],
 	State.SHOOT:    [State.SHOOT, State.IDLE, State.HIT, State.STUN, State.BEEN_HIT, State.BLOCK],
-	State.BLOCK:    [State.SHOOT, State.FEINT, State.IDLE, State.WALK, State.BLOCK, State.STUN],
+	State.BLOCK:    [State.SHOOT, State.FEINT, State.IDLE, State.WALK, State.STUN],
 	State.FEINT:    [State.SHOOT, State.IDLE, State.STUN, State.BEEN_HIT, State.FEINT],
 	State.STUN:     [State.IDLE],
 	State.HIT:      [State.IDLE],
@@ -322,6 +322,7 @@ func _get_local_input() -> Dictionary:
 
 	return {
 		"block":  Input.is_action_pressed(input_prefix + "block"),
+		"block_just_pressed": Input.is_action_just_pressed(input_prefix + "block"),
 		"shoot":  Input.is_action_just_pressed(input_prefix + "shoot"),
 		"feint":  Input.is_action_just_pressed(input_prefix + "feint"),
 		"move_x": int(signf(Input.get_axis(input_prefix + "left", input_prefix + "right"))),
@@ -331,7 +332,7 @@ func _get_local_input() -> Dictionary:
 
 func _buffer_pressed_inputs(input: Dictionary) -> void:
 	if input.get("shoot", false): _add_to_buffer(State.SHOOT)
-	if input.get("block", false): _add_to_buffer(State.BLOCK)
+	if input.get("block_just_pressed", false): _add_to_buffer(State.BLOCK)
 	if input.get("feint", false): _add_to_buffer(State.FEINT)
 
 
@@ -396,6 +397,7 @@ func _on_state_enter(state: State) -> void:
 		State.BLOCK:
 			block_state = MoveState.PREP
 			state_timer = Data.moves_block_prep_time
+			
 		State.STUN:
 			state_timer = Data.combat_stunned_time
 		State.FEINT:
@@ -484,6 +486,7 @@ func _handle_block_state(input: Dictionary) -> void:
 
 	match block_state:
 		MoveState.PREP:
+			anims.play("block_anim/block_p")
 			if state_timer <= 0:
 				state_timer = Data.moves_block_active_time
 				block_state = MoveState.ACTIVE
@@ -494,7 +497,8 @@ func _handle_block_state(input: Dictionary) -> void:
 				block_state = MoveState.ACTIVE
 			elif state_timer <= 0:
 				block_state = MoveState.RECOVERY
-
+			else:
+				block_state = MoveState.RECOVERY
 		MoveState.RECOVERY:
 			if state_timer <= 1:
 				if _check_for_buffered_moves():
@@ -506,7 +510,6 @@ func _handle_block_state(input: Dictionary) -> void:
 				_try_state_transition(State.IDLE)
 		
 		MoveState.KNOCKBACK:
-			anims.play("block_anim/block_a")
 			var pushback_speed: int = Data.combat_knockback_block_distance / Data.combat_knockback_time
 			velocity.x = -fixed_facing_dir * pushback_speed
 			b_afterimg.emitting = true

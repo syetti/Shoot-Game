@@ -286,7 +286,6 @@ tracks/0/keys = {
 
 [sub_resource type="Animation" id="Animation_ba55o"]
 length = 0.2
-loop_mode = 1
 step = 0.016666668
 tracks/0/type = "value"
 tracks/0/imported = false
@@ -538,3 +537,5 @@ shape = ExtResource("7_72myw")
 disabled = true
 one_way_collision_margin = 0.0
 debug_color = Color(1, 0.64047605, 0.5326994, 0.41960785)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=91271690]

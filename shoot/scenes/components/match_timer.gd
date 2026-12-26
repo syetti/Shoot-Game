@@ -10,7 +10,6 @@ func _ready() -> void:
 	wait_time = Data.match_timer_normal_match
 	mins = int(wait_time)/60
 	secs = int(wait_time) % 60
-	start()
 	pass 
 
 func overtime_timer():
@@ -22,7 +21,6 @@ func _process(delta: float) -> void:
 	
 	if overtime:
 		stop()
-		wait_time += 1
 	mins = int(time_left)/60
 	secs = int(time_left) % 60
 	%Label.text = str(mins)+":"+ "%02d" % secs

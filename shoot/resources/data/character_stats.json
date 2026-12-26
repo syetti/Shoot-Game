@@ -32,7 +32,7 @@
 			"stuffed_stun_time": 10,
 			"hitstop_frames": 10,
 			"knockback_distance": 160,
-			"knockback_block_distance": 90, 
+			"knockback_block_distance": 30, 
 			"knockback_time": 20,
 			"reaction_window_time": 30,
 			"hit_anim_time": 40

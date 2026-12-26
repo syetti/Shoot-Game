@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://cmfjv57b011i2"
+path="res://.godot/imported/Points_progress.aseprite-9c37ab42503a5592af4d6cfa4753e343.res"
+
+[deps]
+
+source_file="res://Sprites/Points_progress.aseprite"
+dest_files=["res://.godot/imported/Points_progress.aseprite-9c37ab42503a5592af4d6cfa4753e343.res"]
+
+[params]
+

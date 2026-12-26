@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://bu2ikvyppsrda"
+path="res://.godot/imported/shift_key.aseprite-ab6fa689c549a0df3cd084deac23ba6d.res"
+
+[deps]
+
+source_file="res://Sprites/keycaps/shift_key.aseprite"
+dest_files=["res://.godot/imported/shift_key.aseprite-ab6fa689c549a0df3cd084deac23ba6d.res"]
+
+[params]
+

@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://dlm5kp7mbjwwe"
+path="res://.godot/imported/Wrestler-Sheet-Full.aseprite-d44de066f309b0bb3fe5c732f6a19e0d.res"
+
+[deps]
+
+source_file="res://Sprites/Wrestler/Wrestler-Sheet-Full.aseprite"
+dest_files=["res://.godot/imported/Wrestler-Sheet-Full.aseprite-d44de066f309b0bb3fe5c732f6a19e0d.res"]
+
+[params]
+

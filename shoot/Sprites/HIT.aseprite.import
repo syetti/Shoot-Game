@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://m2fmce7cfvfh"
+path="res://.godot/imported/HIT.aseprite-d89e3834e178c624ef35d28642e04d67.res"
+
+[deps]
+
+source_file="res://Sprites/HIT.aseprite"
+dest_files=["res://.godot/imported/HIT.aseprite-d89e3834e178c624ef35d28642e04d67.res"]
+
+[params]
+

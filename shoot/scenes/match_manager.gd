@@ -247,13 +247,13 @@ func start_round() -> void:
 	win_screen.hide()
 	p1.reset_player()
 	p2.reset_player()
-	match_timer.start()
 	$fbar1.value = 0
 	$fbar2.value = 0
 	reset_shot_ticks()
 	if countdown_timer.time_left > 0:
 		frozen = true
 		await countdown_timer.timeout
+	match_timer.start()
 	frozen = false
 	
 
@@ -261,6 +261,7 @@ func _countdown_timeout():
 	frozen = false
 	await get_tree().create_timer(0.5).timeout
 	get_node("UI/countdown_timer/Control2").hide()
+	
 func _update_round(winner: int) -> void: 
 	var active_total : int = overtime_rounds if overtime else total_rounds
 	var best_of_rounds = round(total_rounds/2)+1 
@@ -315,6 +316,7 @@ func _end_match() -> void:
 		rematch.game_over = true
 		rematch.show()
 		match_timer.stop()
+		match_timer.overtime = false
 		print("game over")
 		
 		

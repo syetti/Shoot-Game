@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://bls7xqi1qoqki"
+path="res://.godot/imported/leave_icon.aseprite-72ea6620e1de7d32bdf8b921eb3b974e.res"
+
+[deps]
+
+source_file="res://Sprites/ui/leave_icon.aseprite"
+dest_files=["res://.godot/imported/leave_icon.aseprite-72ea6620e1de7d32bdf8b921eb3b974e.res"]
+
+[params]
+

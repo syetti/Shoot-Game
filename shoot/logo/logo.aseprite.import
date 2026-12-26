@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://cs180cat8e2ds"
+path="res://.godot/imported/logo.aseprite-b1a3c05d5880c2e2c3830726d9dc0163.res"
+
+[deps]
+
+source_file="res://logo/logo.aseprite"
+dest_files=["res://.godot/imported/logo.aseprite-b1a3c05d5880c2e2c3830726d9dc0163.res"]
+
+[params]
+
